@@ -16,6 +16,20 @@ class TestEntry(unittest.TestCase):
         self.assertNotIn("\n", main.LINE)
         self.assertEqual(main.LINE.strip(), main.LINE)
 
+    def test_validate(self):
+        self.assertEqual(main.validate(main.LINE), main.LINE)
+        self.assertEqual(main.validate("x" * main.MAX_CHARS),
+                         "x" * main.MAX_CHARS)
+        for bad in ["", "   ", "a\nb", "a\rb", " padded", "padded ",
+                    "x" * (main.MAX_CHARS + 1), None, 42]:
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    main.validate(bad)
+        with self.assertRaisesRegex(
+                ValueError, rf"{main.MAX_CHARS + 1} characters; "
+                            rf"limit is {main.MAX_CHARS}"):
+            main.validate("x" * (main.MAX_CHARS + 1))
+
     def test_writes_entry_txt(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = {**os.environ, "MAKEFUN_OUTPUT_DIR": tmp}
